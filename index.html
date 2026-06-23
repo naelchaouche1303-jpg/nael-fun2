@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nael.fun 2</title>
+    <style>
+        body { font-family: 'Courier New', Courier, monospace; background-color: #ffffff; color: #333; margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+        h1 { font-size: 3rem; margin-bottom: 5px; color: #111; }
+        .subtitle { font-size: 1.2rem; color: #666; margin-bottom: 40px; }
+        .container { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; width: 100%; max-width: 1000px; }
+        .project-card { background: #fafafa; border: 3px solid #111; box-shadow: 5px 5px 0px #111; padding: 20px; border-radius: 8px; text-align: center; display: flex; flex-direction: column; justify-content: space-between; }
+        h2 { border-bottom: 2px solid #111; padding-bottom: 10px; margin-top: 0; }
+        button { font-family: inherit; font-weight: bold; background: #fff; border: 2px solid #111; padding: 10px 20px; font-size: 1rem; cursor: pointer; box-shadow: 3px 3px 0px #111; transition: 0.1s; border-radius: 4px; margin: 10px 0; }
+        button:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0px #111; }
+        button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0px #111; }
+        .stat { font-size: 1.2rem; font-weight: bold; margin: 15px 0; }
+        .log-box { background: #eee; border: 1px solid #ccc; padding: 10px; height: 80px; overflow-y: auto; font-size: 0.9rem; text-align: left; border-radius: 4px; }
+        select { font-family: inherit; padding: 8px; font-size: 1rem; border: 2px solid #111; border-radius: 4px; margin: 5px; background: white; }
+        .unlocked-list { font-size: 0.9rem; color: #555; background: #fff; border: 1px dashed #111; padding: 5px; margin-top: 10px; border-radius: 4px; }
+        .meteor-btn { background: #ff4757; color: white; border-color: #ff1f36; box-shadow: 3px 3px 0px #111; display: none; }
+        .meteor-btn:hover { box-shadow: 5px 5px 0px #111; }
+        
+        /* Minecraft Game Styles */
+        .mc-block { width: 120px; height: 120px; background: #5c3a21; border: 5px solid #4a2e1b; margin: 15px auto; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; cursor: pointer; border-radius: 10px; box-shadow: inset -10px -10px 0px rgba(0,0,0,0.2); user-select: none; }
+        .mc-block:active { transform: scale(0.95); }
+    </style>
+</head>
+<body>
+
+    <h1>NAEL.FUN 2</h1>
+    <div class="subtitle">My First Mini-Game Projects</div>
+
+    <div class="container">
+
+        <!-- NEW PROJECT: MINECRAFT SCHOOL MINER -->
+        <div class="project-card">
+            <div>
+                <h2>🎒 Minecraft School Miner</h2>
+                <p>Click the block to mine blocks and school gear!</p>
+                <div class="stat">Emeralds: 🟩 <span id="mc-emeralds">0</span></div>
+                <div class="mc-block" id="mc-clicker" onclick="mineBlock()">🧱</div>
+                <div id="mine-log" style="font-size: 0.9rem; font-weight: bold; color: #2ed573; min-height: 20px;">Click to mine!</div>
+            </div>
+            <div>
+                <button onclick="buyPickaxe()">Upgrade Pickaxe (Cost: 🟩 15)</button>
+                <div style="font-size: 0.8rem; color: #777;" id="pick-level">Current Pickaxe: Wooden Hand</div>
+            </div>
+        </div>
+
+        <!-- PROJECT: INFINITE CRAFT MINI -->
+        <div class="project-card">
+            <div>
+                <h2>🧪 Infinite Craft Mini</h2>
+                <p>Combine elements to discover new ingredients!</p>
+                <div>
+                    <select id="element1">
+                        <option value="Water">💧 Water</option>
+                        <option value="Fire">🔥 Fire</option>
+                        <option value="Earth">🪨 Earth</option>
+                        <option value="Air">💨 Air</option>
+                    </select>
+                    <span> + </span>
+                    <select id="element2">
+                        <option value="Water">💧 Water</option>
+                        <option value="Fire">🔥 Fire</option>
+                        <option value="Earth">🪨 Earth</option>
+                        <option value="Air">💨 Air</option>
+                    </select>
+                </div>
+                <button onclick="craftItems()">Craft Elements</button>
+                <div class="stat" id="craft-result" style="color: #007bff;">Select elements to craft!</div>
+            </div>
+            <div>
+                <div class="unlocked-list">
+                    <strong>Unlocked elements:</strong>
+                    <div id="unlocked-elements">Water, Fire, Earth, Air</div>
+                </div>
+                <button id="meteor-launch" class="meteor-btn" onclick="launchMeteorStrike()">💥 LAUNCH METEOR STRIKE</button>
+            </div>
+        </div>
+
+        <!-- PROJECT: SPEND NAEL'S CASH -->
+        <div class="project-card">
+            <div>
+                <h2>💰 Spend Nael's Cash</h2>
+                <div class="stat">Money Left: $<span id="money">2000000</span></div>
+                
+                <p>Buy a Real Gaming PC ($2,000)</p>
+                <button onclick="buyItem(2000)">Buy PC</button>
+                
+                <p>Buy a Luxury Supercar ($250,000)</p>
+                <button onclick="buyItem(250000)">Buy Supercar</button>
+
+                <p>Buy a Private Island ($1,500,000)</p>
+                <button onclick="buyItem(1500000)">Buy Island</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Minecraft Miner Game Logic
+        let emeralds = 0;
+        let power = 1;
+        const blocks = [
+            { name: "Dirt", emoji: "🟫", value: 1 },
+            { name: "School Pencil", emoji: "✏️", value: 2 },
+            { name: "School Notebook", emoji: "📓", value: 3 },
+            { name: "Stone", emoji: "🪨", value: 2 },
+            { name: "Diamond Ore", emoji: "💎", value: 10 },
+            { name: "Netherite Laptop", emoji: "💻", value: 25 }
+        ];
+
+        function mineBlock() {
+            let roll = Math.random();
+            let found;
+            
+            if (roll < 0.4) found = blocks[0]; // Dirt
+            else if (roll < 0.65) found = blocks[1]; // Pencil
+            else if (roll < 0.8) found = blocks[2]; // Notebook
+            else if (roll < 0.92) found = blocks[3]; // Stone
+            else if (roll < 0.98) found = blocks[4]; // Diamond
+            else found = blocks[5]; // Laptop
+
+            let earnings = found.value * power;
+            emeralds += earnings;
+            
+            document.getElementById('mc-emeralds').innerText = emeralds;
+            document.getElementById('mc-clicker').innerText = found.emoji;
+            document.getElementById('mine-log').innerText = "Mined " + found.emoji + " " + found.name + "! (+🟩 " + earnings + ")";
+            
+            setTimeout(() => {
+                document.getElementById('mc-clicker').innerText = "🧱";
+            }, 150);
+        }
+
+        function buyPickaxe() {
+            if (emeralds >= 15) {
+                emeralds -= 15;
+                power += 1;
+                document.getElementById('mc-emeralds').innerText = emeralds;
+                document.getElementById('pick-level').innerText = "Current Pickaxe: Iron Grade (+Multiplier)";
+                alert("⛏️ Pickaxe upgraded! You now mine double resources!");
+            } else {
+                alert("You need more Emeralds!");
+            }
+        }
+
+        // Infinite Craft Mini Game Logic
+        let unlocked = ["Water", "Fire", "Earth", "Air"];
+        const recipes = {
+            "Fire+Water": { name: "Steam", emoji: "💨" },
+            "Water+Fire": { name: "Steam", emoji: "💨" },
+            "Fire+Earth": { name: "Lava", emoji: "🌋" },
+            "Earth+Fire": { name: "Lava", emoji: "🌋" },
+            "Water+Earth": { name: "Mud", emoji: "💩" },
+            "Earth+Water": { name: "Mud", emoji: "💩" },
+            "Air+Earth": { name: "Dust", emoji: "🌪️" },
+            "Earth+Air": { name: "Dust", emoji: "🌪️" },
+            "Lava+Air": { name: "Stone", emoji: "🪨" },
+            "Air+Lava": { name: "Stone", emoji: "🪨" },
+            "Stone+Fire": { name: "Launch Meteor", emoji: "☄️" },
+            "Fire+Stone": { name: "Launch Meteor", emoji: "☄️" }
+        };
+
+        function craftItems() {
+            let el1 = document.getElementById('element1').value;
+            let el2 = document.getElementById('element2').value;
+            let combo = el1 + "+" + el2;
+
+            if (recipes[combo]) {
+                let result = recipes[combo];
+                document.getElementById('craft-result').innerText = "You made: " + result.emoji + " " + result.name + "!";
+                
+                if (!unlocked.includes(result.name)) {
+                    unlocked.push(result.name);
+                    let option1 = document.createElement("option");
+                    option1.value = result.name;
+                    option1.text = result.emoji + " " + result.name;
+                    document.getElementById('element1').add(option1);
+
+                    let option2 = document.createElement("option");
+                    option2.value = result.name;
+                    option2.text = result.emoji + " " + result.name;
+                    document.getElementById('element2').add(option2);
+                    
+                    document.getElementById('unlocked-elements').innerText = unlocked.join(", ");
+
+                    if (result.name === "Launch Meteor") {
+                        document.getElementById('meteor-launch').style.display = "block";
+                        alert("🚨 SECRET UNLOCKED: You created a Meteor!");
+                    }
+                }
+            } else {
